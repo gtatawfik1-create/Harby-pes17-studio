@@ -1,5 +1,10 @@
 name: Build Windows
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   windows:
     runs-on: windows-2022
@@ -21,3 +26,13 @@ jobs:
         with:
           name: HarbyPES17Studio-Windows
           path: dist
+      - name: Publish zip to the download branch
+        shell: bash
+        run: |
+          7z a HarbyPES17Studio-Windows.zip ./dist/*
+          mkdir out && cp HarbyPES17Studio-Windows.zip out/ && cd out
+          git init -q -b download
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "Windows build of ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" download
