@@ -22,6 +22,13 @@ jobs:
           copy build\Release\HarbyPES17Studio.exe dist
           windeployqt --release --compiler-runtime dist\HarbyPES17Studio.exe
         shell: cmd
+      - name: Add the Visual C++ runtime
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" | Select-Object -Last 1
+          Copy-Item "$crt\*.dll" dist
+          if (-not (Test-Path dist\vcruntime140.dll)) { throw "runtime missing" }
       - uses: actions/upload-artifact@v4
         with:
           name: HarbyPES17Studio-Windows
